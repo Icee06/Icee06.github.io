@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aisundet Zhakyp — Robotics, AI &amp; Computer Science</title>
+  <meta name="description" content="Personal portfolio of Aisundet Zhakyp — Computer Science undergraduate at Nazarbayev University focused on robotics, embodied AI, algorithms, and autonomous systems." />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            space: '#06080f',
+            card: 'rgba(13, 17, 28, 0.72)',
+            borderSubtle: 'rgba(148, 163, 184, 0.14)',
+            accentCyan: '#22d3ee',
+            accentIndigo: '#818cf8',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base deep-space theme & custom scrollbar */
+    html, body {
+      background-color: #06080f;
+      color: #e2e8f0;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06080f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.45);
+    }
+
+    /* Translucent engineering cards */
+    .glass-card {
+      background: rgba(12, 16, 28, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(34, 211, 238, 0.4);
+      box-shadow: 0 0 24px -8px rgba(34, 211, 238, 0.16);
+    }
+
+    /* Prevent touch scrolling while interacting with the sandbox canvas */
+    #sandbox-canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-400/25 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- ==================== FULL-SCREEN MOVING STARFIELD CANVAS ==================== -->
+  <canvas id="starfield-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle radial nebula glow behind content -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.06),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.06),transparent_50%)]"></div>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- ==================== STICKY GLASSMORPHIC NAVBAR ==================== -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#06080f]/80 border-b border-slate-800/70">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Monospace Brand Mark -->
+        <a href="#about" class="font-mono text-xs sm:text-sm font-semibold tracking-wider text-slate-100 hover:text-cyan-300 transition-colors flex items-center gap-2.5 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"></span>
+          <span>AISUNDET // ZHAKYP</span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+          <a href="#about" class="hover:text-slate-100 transition-colors">About</a>
+          <a href="#sandbox" class="hover:text-slate-100 transition-colors">Sandbox</a>
+          <a href="#projects" class="hover:text-slate-100 transition-colors">Projects</a>
+          <a href="#academics" class="hover:text-slate-100 transition-colors">Academics</a>
+          <a href="#contact" class="hover:text-slate-100 transition-colors">Contact</a>
+        </nav>
+
+        <!-- Right Controls: Astana Clock + View CV Button + Mobile Menu -->
+        <div class="flex items-center gap-2.5">
+          <!-- Live Astana, Kazakhstan Clock (UTC+5) -->
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 font-mono text-xs text-slate-400" title="Local time in Astana, Kazakhstan (UTC+5)">
+            <span class="text-cyan-400">AST</span>
+            <span id="astana-clock">--:--:--</span>
+          </div>
+
+          <!-- Direct CV PDF Link -->
+          <a href="./CV.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-medium bg-cyan-400/10 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-400/20 hover:border-cyan-300 transition-all">
+            <span>View CV (PDF)</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+            </svg>
+          </a>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 bg-[#06080f]/95 backdrop-blur-xl px-4 py-3 space-y-2 text-sm">
+        <a href="#about" class="block py-1.5 text-slate-300 hover:text-cyan-300">About</a>
+        <a href="#sandbox" class="block py-1.5 text-slate-300 hover:text-cyan-300">Sandbox</a>
+        <a href="#projects" class="block py-1.5 text-slate-300 hover:text-cyan-300">Projects</a>
+        <a href="#academics" class="block py-1.5 text-slate-300 hover:text-cyan-300">Academics</a>
+        <a href="#contact" class="block py-1.5 text-slate-300 hover:text-cyan-300">Contact</a>
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between font-mono text-xs text-slate-500">
+          <span>Astana, Kazakhstan (UTC+5)</span>
+          <span id="astana-clock-mobile" class="text-cyan-400">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- ==================== HERO SECTION ==================== -->
+      <section id="about" class="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-16 sm:pt-28 sm:pb-24">
+        <div class="max-w-3xl">
+          <!-- Status Badge -->
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card font-mono text-xs text-slate-300 mb-6">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Nazarbayev University · BSc Computer Science · Top 3% GPA</span>
+          </div>
+
+          <!-- Name & Focus -->
+          <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-white mb-4">
+            Aisundet Zhakyp
+          </h1>
+          <p class="font-mono text-sm sm:text-base text-cyan-300/90 mb-6">
+            Robotics &amp; Embodied AI · Algorithms · Autonomous Systems
+          </p>
+
+          <!-- Grounded Bio -->
+          <p class="text-base sm:text-lg leading-relaxed text-slate-300 mb-8">
+            Computer Science undergraduate at Nazarbayev University (GPA 3.75/4.00, Top 3%) focused on automation, robotics, algorithms, and AI—building mathematically grounded systems that act reliably in the real world.
+          </p>
+
+          <!-- Primary CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="CV.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-400 text-slate-950 hover:bg-cyan-300 transition-colors shadow-[0_0_20px_rgba(34,211,238,0.25)]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              <span>View CV (PDF)</span>
+            </a>
+
+            <a href="#sandbox" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium glass-card text-slate-100 hover:border-cyan-400/50 hover:text-cyan-200 transition-all">
+              <span>Try Robotics Sandbox</span>
+            </a>
+
+            <a href="https://github.com/Icee06" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-mono glass-card text-slate-300 hover:border-indigo-400/50 hover:text-white transition-all">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INTERACTIVE AUTONOMY & PATHFINDING SANDBOX ==================== -->
+      <section id="sandbox" class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="mb-6">
+          <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-1.5">Interactive Engineering HUD</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Autonomy &amp; Pathfinding Sandbox</h2>
+          <p class="text-sm text-slate-400 mt-1.5 max-w-2xl">
+            Drag the <span class="text-cyan-300 font-mono text-xs">Robot</span> or <span class="text-rose-400 font-mono text-xs">Heat Target</span> directly on the grid, click/drag empty space to draw or erase obstacles, and inject sensor noise to compare discrete <span class="font-mono text-xs text-slate-200">A*</span> planning against reactive <span class="font-mono text-xs text-slate-200">Potential Field</span> control.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden shadow-2xl">
+          <!-- Top Control Bar -->
+          <div class="p-3 sm:p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-950/50">
+            <!-- Mode Toggle -->
+            <div class="inline-flex items-center p-1 rounded-lg bg-slate-900/90 border border-slate-800">
+              <button id="btn-mode-astar" type="button" class="px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-colors bg-cyan-400 text-slate-950">
+                A* Pathfinding
+              </button>
+              <button id="btn-mode-pf" type="button" class="px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-colors text-slate-400 hover:text-slate-100">
+                Potential Field
+              </button>
+            </div>
+
+            <!-- Sensor Noise Slider -->
+            <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800">
+              <label for="noise-slider" class="font-mono text-xs text-slate-400 whitespace-nowrap">Sensor Noise</label>
+              <input id="noise-slider" type="range" min="0" max="100" value="15" class="w-24 sm:w-28 accent-cyan-400 cursor-pointer" />
+              <span id="noise-value" class="font-mono text-xs text-cyan-300 w-8 text-right">15%</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-run-pause" type="button" class="px-3 py-1.5 rounded-lg font-mono text-xs font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 hover:bg-indigo-500/30 transition-colors">
+                Pause
+              </button>
+              <button id="btn-maze" type="button" class="px-3 py-1.5 rounded-lg font-mono text-xs text-slate-300 border border-slate-700 hover:border-cyan-400/50 hover:text-white transition-colors">
+                Random Maze
+              </button>
+              <button id="btn-clear" type="button" class="px-3 py-1.5 rounded-lg font-mono text-xs text-slate-300 border border-slate-700 hover:border-rose-400/50 hover:text-rose-300 transition-colors">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Area -->
+          <div id="sandbox-container" class="relative w-full h-72 sm:h-96 bg-[#05070d]">
+            <canvas id="sandbox-canvas" class="block w-full h-full cursor-crosshair"></canvas>
+            <!-- Legend Overlay -->
+            <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/90 backdrop-blur-md font-mono text-[11px] text-slate-300 pointer-events-none">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Robot (Drag)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Heat Target (Drag)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-600"></span>Obstacle (Draw)</span>
+            </div>
+          </div>
+
+          <!-- Live Telemetry HUD -->
+          <div class="px-4 py-3 border-t border-slate-800/80 bg-slate-950/70 grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+            <div>
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500">Algorithm Mode</span>
+              <span id="tel-mode" class="text-slate-100 font-medium">A* (Manhattan)</span>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500">Distance to Target</span>
+              <span id="tel-dist" class="text-slate-100 font-medium">--</span>
+            </div>
+            <div>
+              <span id="tel-metric-label" class="block text-[10px] uppercase tracking-wider text-slate-500">Nodes Explored</span>
+              <span id="tel-metric" class="text-cyan-300 font-medium">--</span>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500">Status</span>
+              <span id="tel-status" class="text-emerald-400 font-semibold">SEEKING</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FEATURED PROJECTS SECTION ==================== -->
+      <section id="projects" class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="mb-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-1.5">Featured Engineering</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Selected Projects</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Flagship Project: SONBE -->
+          <article class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between transition-all relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-400/5 rounded-full blur-2xl pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-cyan-400/10 text-cyan-300 border border-cyan-400/30">Flagship Robotics</span>
+                <span class="font-mono text-xs text-slate-500">04/2024</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2.5">SONBE — Autonomous Firefighting Robot</h3>
+              <p class="text-sm leading-relaxed text-slate-300 mb-5">
+                Built an Arduino-based firefighting robot integrating sensors for flame detection and navigation. Implemented embedded control logic in C++ to locate heat sources and trigger the extinguishing mechanism automatically.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80">
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">C++</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">Arduino</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">Sensors</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">Embedded Control</span>
+            </div>
+          </article>
+
+          <!-- Project 2: EduNex -->
+          <article class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between transition-all">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-indigo-400/10 text-indigo-300 border border-indigo-400/30">Mobile Application</span>
+                <span class="font-mono text-xs text-slate-500">09/2024</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2.5">EduNex — SAT Preparation App</h3>
+              <p class="text-sm leading-relaxed text-slate-300 mb-5">
+                Built a cross-platform mobile application for SAT exam preparation using Flutter, designing interactive study workflows and practice modules to streamline student test preparation.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80">
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">Flutter</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">Cross-Platform</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 text-slate-300 border border-slate-800">UI Workflows</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== EXPERIENCE, ACADEMICS & SKILLS (BENTO GRID) ==================== -->
+      <section id="academics" class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="mb-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-1.5">Credentials &amp; Stack</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Academics, Experience &amp; Skills</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Education Card (7 cols) -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+              <span class="font-mono text-xs uppercase tracking-wider text-cyan-400">Education</span>
+              <span class="font-mono text-xs text-slate-500">2025 – 2029</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Nazarbayev University</h3>
+            <p class="text-sm text-slate-300 mt-0.5">
+              BSc in Computer Science · <span class="font-mono text-xs text-emerald-400">GPA 3.75 / 4.00 (Top 3%)</span>
+            </p>
+
+            <div class="mt-4 pt-4 border-t border-slate-800/80">
+              <span class="block font-mono text-[11px] uppercase tracking-wider text-slate-500 mb-2.5">Highlighted Coursework</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Probability (MATH 321 · A)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Discrete Mathematics (A)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Calculus I (A)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Calculus II (A-)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Physics I (A)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Programming for Scientists &amp; Engineers (A)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Performance &amp; Data Structures (A-)</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/80 border border-slate-800 text-slate-200">Linear Algebra</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Work Experience & Activities (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <!-- Work Experience -->
+            <div class="glass-card rounded-2xl p-6 flex-1">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                <span class="font-mono text-xs uppercase tracking-wider text-indigo-400">Work Experience</span>
+                <span class="font-mono text-xs text-slate-500">07/2024</span>
+              </div>
+              <h3 class="text-lg font-bold text-white">Project Manager Intern</h3>
+              <p class="text-sm text-slate-400">Shymkent Hub · Shymkent, Kazakhstan</p>
+              <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+                Coordinated 3 concurrent projects across a 5-person team; planned project schedules and tracked tasks and deadlines using Notion.
+              </p>
+            </div>
+
+            <!-- Activities -->
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                <span class="font-mono text-xs uppercase tracking-wider text-slate-400">Activities</span>
+                <span class="font-mono text-xs text-slate-500">03/2026 – Present</span>
+              </div>
+              <p class="text-sm font-semibold text-white">Brazilian Jiu-Jitsu Club</p>
+              <p class="text-xs text-slate-400">Nazarbayev University</p>
+            </div>
+          </div>
+
+          <!-- Technical Stack (7 cols) -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+            <span class="block font-mono text-xs uppercase tracking-wider text-cyan-400 mb-4">Technical Stack</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <span class="block font-mono text-[11px] text-slate-500 mb-1.5">Programming</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">C</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">C++</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Python</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Java</span>
+                </div>
+              </div>
+              <div>
+                <span class="block font-mono text-[11px] text-slate-500 mb-1.5">Frameworks &amp; Libraries</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">FastAPI</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Flutter</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">NumPy</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">pandas</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Matplotlib</span>
+                </div>
+              </div>
+              <div>
+                <span class="block font-mono text-[11px] text-slate-500 mb-1.5">Tools &amp; Systems</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Git</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">GitHub</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Linux</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Arduino</span>
+                </div>
+              </div>
+              <div>
+                <span class="block font-mono text-[11px] text-slate-500 mb-1.5">Languages</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">English (IELTS 7.5)</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Kazakh (Native)</span>
+                  <span class="px-2.5 py-1 rounded-md font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-200">Russian (Native)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Honors (5 cols) -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-6">
+            <span class="block font-mono text-xs uppercase tracking-wider text-slate-400 mb-4">Selected Honors</span>
+            <ul class="space-y-3 text-sm">
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-200">Gold Honor, International Physics Ranking</span>
+                <span class="font-mono text-xs text-cyan-300 shrink-0">#2 / 1,181</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-200">2nd Place, Presidential Olympiad</span>
+                <span class="font-mono text-xs text-slate-400 shrink-0">#13 / 3,113</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-200">6th Place, Almaty Physics Battles</span>
+                <span class="font-mono text-xs text-slate-400 shrink-0">220 teams</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-200">Finalist, Republican Economics &amp; Finance Olympiad</span>
+                <span class="font-mono text-xs text-slate-400 shrink-0">#25 / 1,200</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CONTACT & FOOTER ==================== -->
+      <section id="contact" class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+        <div class="glass-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-1.5">Contact</p>
+            <h2 class="text-2xl font-bold text-white mb-2">Let's build autonomous systems.</h2>
+            <p class="text-sm text-slate-400">Astana, Kazakhstan · Open to robotics, embodied AI, and research collaborations.</p>
+          </div>
+
+          <div class="flex flex-col sm:items-end gap-2.5 font-mono text-xs sm:text-sm">
+            <button type="button" onclick="copyText('aisundetzhakyp@gmail.com')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 hover:border-cyan-400/60 hover:text-cyan-300 transition-colors">
+              <span>aisundetzhakyp@gmail.com</span>
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <button type="button" onclick="copyText('+7 700 761 3706')" class="hover:text-cyan-300 transition-colors">+7 700 761 3706</button>
+              <span class="text-slate-700">•</span>
+              <a href="https://github.com/Icee06" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 transition-colors">github.com/Icee06</a>
+              <span class="text-slate-700">•</span>
+              <a href="./CV.pdf" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 transition-colors">CV.pdf</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-800/70 py-6">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-xs text-slate-500">
+        <span>&copy; <span id="year"></span> Aisundet Zhakyp</span>
+        <span>Astana, Kazakhstan · Single-File Static Portfolio</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 px-4 py-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-xs shadow-xl border border-cyan-400/40 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+    <span id="toast-msg">Copied</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. UI Utilities: Year, Astana Clock (UTC+5), Mobile Menu, Copy Toast
+    // ---------------------------------------------------------
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function updateAstanaClock() {
+      try {
+        const timeStr = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Almaty',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        const d = document.getElementById('astana-clock');
+        const m = document.getElementById('astana-clock-mobile');
+        if (d) d.textContent = timeStr;
+        if (m) m.textContent = timeStr;
+      } catch (e) {
+        const now = new Date(Date.now() + 5 * 3600 * 1000);
+        const pad = (n) => String(n).padStart(2, '0');
+        const fallback = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())}`;
+        const d = document.getElementById('astana-clock');
+        if (d) d.textContent = fallback;
+      }
+    }
+    updateAstanaClock();
+    setInterval(updateAstanaClock, 1000);
+
+    // Mobile Menu
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Iframe-safe clipboard copy with toast
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-16', 'opacity-0'), 2200);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied: ${text}`);
+      } catch (err) {
+        showToast(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ---------------------------------------------------------
+    // 2. Full-Screen Moving Starfield Background (Multi-depth + Twinkle + Parallax)
+    // ---------------------------------------------------------
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+      let stars = [];
+      let mouseX = 0, mouseY = 0;
+      let targetParallaxX = 0, targetParallaxY = 0;
+
+      function createStars() {
+        const count = Math.min(220, Math.max(95, Math.floor((width * height) / 7500)));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random(); // 0 = far, 1 = near
+          const tintRoll = Math.random();
+          let color = '226, 232, 240'; // crisp starlight white
+          if (tintRoll > 0.82) color = '34, 211, 238'; // subtle cyan
+          else if (tintRoll > 0.68) color = '129, 140, 248'; // subtle indigo
+
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            depth,
+            radius: 0.55 + depth * 1.35,
+            speedY: -(0.06 + depth * 0.24),
+            speedX: (Math.random() - 0.5) * 0.05,
+            baseAlpha: 0.25 + depth * 0.55,
+            twinklePhase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.008 + Math.random() * 0.02,
+            color,
+          });
+        }
+      }
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        createStars();
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', (e) => {
+        targetParallaxX = (e.clientX / window.innerWidth - 0.5) * 28;
+        targetParallaxY = (e.clientY / window.innerHeight - 0.5) * 28;
+      });
+
+      function animateStars() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Smooth mouse parallax interpolation
+        mouseX += (targetParallaxX - mouseX) * 0.04;
+        mouseY += (targetParallaxY - mouseY) * 0.04;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.y += s.speedY;
+          s.x += s.speedX;
+          s.twinklePhase += s.twinkleSpeed;
+
+          // Wrap around screen edges seamlessly
+          if (s.y < -10) { s.y = height + 10; s.x = Math.random() * width; }
+          if (s.y > height + 10) { s.y = -10; }
+          if (s.x < -10) { s.x = width + 10; }
+          if (s.x > width + 10) { s.x = -10; }
+
+          const px = s.x - mouseX * (0.35 + s.depth);
+          const py = s.y - mouseY * (0.35 + s.depth);
+          const alpha = Math.max(0.08, Math.min(1, s.baseAlpha + Math.sin(s.twinklePhase) * 0.24));
+
+          ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animateStars);
+      }
+
+      window.addEventListener('load', () => {
+        resize();
+        animateStars();
+      });
+    })();
+
+    // ---------------------------------------------------------
+    // 3. Interactive Autonomy & Pathfinding Sandbox (A* + Potential Field)
+    // ---------------------------------------------------------
+    (function initSandbox() {
+      const container = document.getElementById('sandbox-container');
+      const canvas = document.getElementById('sandbox-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const COLS = 32;
+      const ROWS = 14;
+      let cellW = 20, cellH = 20;
+
+      let grid = [];
+      let mode = 'astar'; // 'astar' | 'pf'
+      let isRunning = true;
+      let sensorNoise = 0.15;
+
+      // Drag state: null | 'robot' | 'target' | 'wall'
+      let dragMode = null;
+      let wallDrawVal = 1;
+
+      let robot = { x: 2.5, y: 7.5, heading: 0 };
+      let target = { x: 28.5, y: 7.5 };
+      let astarPath = [];
+      let exploredSet = new Set();
+      let lastVector = { x: 0, y: 0 };
+
+      // UI Elements
+      const btnAstar = document.getElementById('btn-mode-astar');
+      const btnPf = document.getElementById('btn-mode-pf');
+      const btnRunPause = document.getElementById('btn-run-pause');
+      const btnMaze = document.getElementById('btn-maze');
+      const btnClear = document.getElementById('btn-clear');
+      const noiseSlider = document.getElementById('noise-slider');
+      const noiseValue = document.getElementById('noise-value');
+
+      const telMode = document.getElementById('tel-mode');
+      const telDist = document.getElementById('tel-dist');
+      const telMetricLabel = document.getElementById('tel-metric-label');
+      const telMetric = document.getElementById('tel-metric');
+      const telStatus = document.getElementById('tel-status');
+
+      function setupDefaultMap() {
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        for (let r = 2; r <= 11; r++) {
+          if (r !== 6 && r !== 7) grid[r][14] = 1;
+        }
+        for (let r = 3; r <= 10; r++) {
+          if (r !== 4 && r !== 9) grid[r][22] = 1;
+        }
+        robot = { x: 2.5, y: 7.5, heading: 0 };
+        target = { x: 28.5, y: 7.5 };
+        computeAStar();
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        cellW = canvas.width / COLS;
+        cellH = canvas.height / ROWS;
+      }
+
+      // 4-Directional A* Search with Manhattan Heuristic
+      function computeAStar() {
+        const sc = Math.max(0, Math.min(COLS - 1, Math.floor(robot.x)));
+        const sr = Math.max(0, Math.min(ROWS - 1, Math.floor(robot.y)));
+        const gc = Math.max(0, Math.min(COLS - 1, Math.floor(target.x)));
+        const gr = Math.max(0, Math.min(ROWS - 1, Math.floor(target.y)));
+
+        const key = (c, r) => `${c},${r}`;
+        const open = [{ c: sc, r: sr, g: 0, f: Math.abs(gc - sc) + Math.abs(gr - sr) }];
+        const cameFrom = new Map();
+        const gScore = new Map([[key(sc, sr), 0]]);
+        exploredSet = new Set();
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        while (open.length > 0) {
+          open.sort((a, b) => a.f - b.f);
+          const cur = open.shift();
+          const curKey = key(cur.c, cur.r);
+          exploredSet.add(curKey);
+
+          if (cur.c === gc && cur.r === gr) {
+            const path = [];
+            let k = curKey;
+            while (cameFrom.has(k)) {
+              const [pc, pr] = k.split(',').map(Number);
+              path.unshift({ x: pc + 0.5, y: pr + 0.5 });
+              k = cameFrom.get(k);
+            }
+            astarPath = path;
+            return;
+          }
+
+          for (const [dc, dr] of dirs) {
+            const nc = cur.c + dc;
+            const nr = cur.r + dr;
+            if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+            if (grid[nr][nc] === 1 && !(nc === gc && nr === gr)) continue;
+
+            const nKey = key(nc, nr);
+            const tentG = cur.g + 1;
+            if (tentG < (gScore.get(nKey) ?? Infinity)) {
+              cameFrom.set(nKey, curKey);
+              gScore.set(nKey, tentG);
+              const h = Math.abs(gc - nc) + Math.abs(gr - nr);
+              open.push({ c: nc, r: nr, g: tentG, f: tentG + h });
+            }
+          }
+        }
+        astarPath = [];
+      }
+
+      // Pointer Helpers
+      function getCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) / cellW;
+        const y = (clientY - rect.top) / cellH;
+        return {
+          x: Math.max(0.4, Math.min(COLS - 0.4, x)),
+          y: Math.max(0.4, Math.min(ROWS - 0.4, y)),
+          c: Math.max(0, Math.min(COLS - 1, Math.floor(x))),
+          r: Math.max(0, Math.min(ROWS - 1, Math.floor(y))),
+        };
+      }
+
+      function onPointerDown(clientX, clientY) {
+        const { x, y, c, r } = getCoords(clientX, clientY);
+        if (Math.hypot(x - robot.x, y - robot.y) < 0.85) {
+          dragMode = 'robot';
+        } else if (Math.hypot(x - target.x, y - target.y) < 0.85) {
+          dragMode = 'target';
+        } else {
+          dragMode = 'wall';
+          wallDrawVal = grid[r][c] === 1 ? 0 : 1;
+          grid[r][c] = wallDrawVal;
+          computeAStar();
+        }
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!dragMode) return;
+        const { x, y, c, r } = getCoords(clientX, clientY);
+        if (dragMode === 'robot') {
+          grid[r][c] = 0;
+          robot.x = x;
+          robot.y = y;
+          computeAStar();
+        } else if (dragMode === 'target') {
+          grid[r][c] = 0;
+          target.x = x;
+          target.y = y;
+          computeAStar();
+        } else if (dragMode === 'wall') {
+          // Avoid overwriting robot or target cell
+          if (Math.floor(robot.x) === c && Math.floor(robot.y) === r) return;
+          if (Math.floor(target.x) === c && Math.floor(target.y) === r) return;
+          grid[r][c] = wallDrawVal;
+          computeAStar();
+        }
+      }
+
+      canvas.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => { dragMode = null; });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { dragMode = null; });
+
+      // Controls
+      function updateModeButtons() {
+        const active = 'bg-cyan-400 text-slate-950';
+        const inactive = 'text-slate-400 hover:text-slate-100';
+        btnAstar.className = `px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-colors ${mode === 'astar' ? active : inactive}`;
+        btnPf.className = `px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-colors ${mode === 'pf' ? active : inactive}`;
+      }
+
+      btnAstar.addEventListener('click', () => { mode = 'astar'; updateModeButtons(); computeAStar(); });
+      btnPf.addEventListener('click', () => { mode = 'pf'; updateModeButtons(); });
+
+      btnRunPause.addEventListener('click', () => {
+        isRunning = !isRunning;
+        btnRunPause.textContent = isRunning ? 'Pause' : 'Run';
+      });
+
+      noiseSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        sensorNoise = val / 100;
+        noiseValue.textContent = `${val}%`;
+      });
+
+      btnMaze.addEventListener('click', () => {
+        grid = Array.from({ length: ROWS }, () =>
+          Array.from({ length: COLS }, () => (Math.random() < 0.23 ? 1 : 0))
+        );
+        robot = { x: 1.5, y: Math.floor(ROWS / 2) + 0.5, heading: 0 };
+        target = { x: COLS - 1.5, y: Math.floor(ROWS / 2) + 0.5 };
+        grid[Math.floor(robot.y)][Math.floor(robot.x)] = 0;
+        grid[Math.floor(target.y)][Math.floor(target.x)] = 0;
+        computeAStar();
+      });
+
+      btnClear.addEventListener('click', () => {
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        computeAStar();
+      });
+
+      // Main Simulation & Render Loop
+      function loop() {
+        const dist = Math.hypot(target.x - robot.x, target.y - robot.y);
+        const reached = dist < 0.45;
+
+        if (isRunning && !reached && dragMode !== 'robot') {
+          const jitterAngle = (Math.random() - 0.5) * sensorNoise * 0.9;
+
+          if (mode === 'astar') {
+            if (astarPath.length > 0) {
+              const next = astarPath[0];
+              const dx = next.x - robot.x;
+              const dy = next.y - robot.y;
+              const d = Math.hypot(dx, dy);
+              const baseAngle = Math.atan2(dy, dx) + jitterAngle * 0.45;
+              robot.heading = baseAngle;
+              const speed = 0.095;
+              if (d < speed) {
+                robot.x = next.x;
+                robot.y = next.y;
+                astarPath.shift();
+              } else {
+                const nx = robot.x + Math.cos(baseAngle) * speed;
+                const ny = robot.y + Math.sin(baseAngle) * speed;
+                const nc = Math.max(0, Math.min(COLS - 1, Math.floor(nx)));
+                const nr = Math.max(0, Math.min(ROWS - 1, Math.floor(ny)));
+                if (grid[nr][nc] === 0) {
+                  robot.x = nx;
+                  robot.y = ny;
+                }
+              }
+            }
+          } else {
+            // Potential Field: Attractive vector + Repulsive obstacle forces + Sensor Noise
+            let fx = (target.x - robot.x) / (dist + 0.01);
+            let fy = (target.y - robot.y) / (dist + 0.01);
+
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                if (grid[r][c] === 1) {
+                  const dx = robot.x - (c + 0.5);
+                  const dy = robot.y - (r + 0.5);
+                  const d = Math.hypot(dx, dy);
+                  if (d < 2.3 && d > 0.05) {
+                    const rep = 1.5 * (1 / d - 1 / 2.3) / (d * d);
+                    fx += (dx / d) * rep;
+                    fy += (dy / d) * rep;
+                  }
+                }
+              }
+            }
+
+            // Inject sensor noise into force vector
+            fx += (Math.random() - 0.5) * sensorNoise * 1.4;
+            fy += (Math.random() - 0.5) * sensorNoise * 1.4;
+
+            const mag = Math.hypot(fx, fy) || 1;
+            lastVector = { x: fx / mag, y: fy / mag };
+            robot.heading = Math.atan2(fy, fx);
+
+            const speed = 0.09;
+            const nx = robot.x + (fx / mag) * speed;
+            const ny = robot.y + (fy / mag) * speed;
+            const nc = Math.max(0, Math.min(COLS - 1, Math.floor(nx)));
+            const nr = Math.max(0, Math.min(ROWS - 1, Math.floor(ny)));
+            if (grid[nr][nc] === 0) {
+              robot.x = Math.max(0.4, Math.min(COLS - 0.4, nx));
+              robot.y = Math.max(0.4, Math.min(ROWS - 0.4, ny));
+            }
+          }
+        }
+
+        // Update Telemetry HUD
+        telMode.textContent = mode === 'astar' ? 'A* (Manhattan)' : 'Potential Field';
+        telDist.textContent = `${dist.toFixed(2)} units`;
+
+        if (mode === 'astar') {
+          telMetricLabel.textContent = 'Nodes Explored';
+          telMetric.textContent = `${exploredSet.size} cells`;
+        } else {
+          telMetricLabel.textContent = 'Sensor Vector';
+          telMetric.textContent = `(${lastVector.x.toFixed(2)}, ${lastVector.y.toFixed(2)})`;
+        }
+
+        if (!isRunning) {
+          telStatus.textContent = 'PAUSED';
+          telStatus.className = 'text-amber-400 font-semibold';
+        } else if (reached) {
+          telStatus.textContent = 'TARGET REACHED';
+          telStatus.className = 'text-emerald-400 font-semibold';
+        } else if (mode === 'astar' && astarPath.length === 0) {
+          telStatus.textContent = 'NO PATH';
+          telStatus.className = 'text-rose-400 font-semibold';
+        } else {
+          telStatus.textContent = 'SEEKING';
+          telStatus.className = 'text-cyan-400 font-semibold';
+        }
+
+        // Render Canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Cells (Obstacles & A* Explored)
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * cellW;
+            const y = r * cellH;
+            if (grid[r][c] === 1) {
+              ctx.fillStyle = '#334155';
+              ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+            } else if (mode === 'astar' && exploredSet.has(`${c},${r}`)) {
+              ctx.fillStyle = 'rgba(34, 211, 238, 0.07)';
+              ctx.fillRect(x, y, cellW, cellH);
+            }
+          }
+        }
+
+        // Grid Lines
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let c = 0; c <= COLS; c++) {
+          ctx.moveTo(c * cellW, 0);
+          ctx.lineTo(c * cellW, canvas.height);
+        }
+        for (let r = 0; r <= ROWS; r++) {
+          ctx.moveTo(0, r * cellH);
+          ctx.lineTo(canvas.width, r * cellH);
+        }
+        ctx.stroke();
+
+        // A* Path Line
+        if (mode === 'astar' && astarPath.length > 0) {
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(robot.x * cellW, robot.y * cellH);
+          for (const pt of astarPath) {
+            ctx.lineTo(pt.x * cellW, pt.y * cellH);
+          }
+          ctx.stroke();
+        }
+
+        // Heat Target
+        const tx = target.x * cellW;
+        const ty = target.y * cellH;
+        const glow = ctx.createRadialGradient(tx, ty, 2, tx, ty, cellW * 1.2);
+        glow.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+        glow.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tx, ty, cellW * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(tx, ty, Math.min(cellW, cellH) * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Autonomous Robot
+        const rx = robot.x * cellW;
+        const ry = robot.y * cellH;
+        const rad = Math.min(cellW, cellH) * 0.35;
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(rx, ry, rad, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Heading Vector
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx + Math.cos(robot.heading) * rad, ry + Math.sin(robot.heading) * rad);
+        ctx.stroke();
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        setupDefaultMap();
+        loop();
+      });
+    })();
+  </script>
+</body>
+</html>
